@@ -1,0 +1,17 @@
+{
+  "name": "oversight",
+  "description": "Free skills from Oversight Supply for building immersive websites.",
+  "owner": {
+    "name": "Oversight Supply",
+    "url": "https://supply.madebyoversight.com"
+  },
+  "plugins": [
+    {
+      "name": "immersive-section",
+      "source": "./",
+      "description": "Build one immersive, scroll-driven 3D website section from a rough idea and a reference image.",
+      "homepage": "https://supply.madebyoversight.com/?utm_source=github&utm_medium=immersive-section",
+      "category": "design"
+    }
+  ]
+}
