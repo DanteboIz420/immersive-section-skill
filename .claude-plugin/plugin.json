@@ -1,11 +1,21 @@
 {
   "name": "immersive-section",
   "description": "Build one immersive, scroll-driven 3D website section from a rough idea and a reference image.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "Oversight Supply",
     "url": "https://supply.madebyoversight.com"
   },
   "homepage": "https://supply.madebyoversight.com/?utm_source=github&utm_medium=immersive-section",
-  "keywords": ["web design", "three.js", "3d website", "scroll animation", "hero section", "awwwards", "skill"]
+  "keywords": [
+    "web design",
+    "three.js",
+    "3d website",
+    "scroll animation",
+    "hero section",
+    "awwwards",
+    "skill"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "termsOfServiceUrl": "https://github.com/DanteboIz420/immersive-section-skill/blob/main/LICENSE"
 }

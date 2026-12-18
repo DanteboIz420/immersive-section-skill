@@ -71,14 +71,27 @@ Use three.js when the idea needs real depth, materials or light. Use CSS 3D, SVG
 } }
 </script>
 <script type="module">
-  import * as THREE from 'three';
-  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  const section = document.querySelector('.im-wrapper');
+  const showPlain = () => section.classList.add('is-plain'); // CSS swaps in the plain HTML version
+  const tooSlow = setTimeout(showPlain, 8000);
+  try {
+    const [THREE, { RoomEnvironment }] = await Promise.all([
+      import('three'),
+      import('three/addons/environments/RoomEnvironment.js'),
+    ]);
+    await start(THREE, RoomEnvironment); // your scene; let it throw if WebGL is missing
+    section.classList.remove('is-plain');
+  } catch (error) {
+    showPlain();
+  } finally {
+    clearTimeout(tooSlow);
+  }
 </script>
 ```
 
 In a file opened by double-click, the browser blocks local images as WebGL textures and blocks local `.js` modules. Keep the script inline and embed textures as data URIs.
 
-This file loads three.js and any web fonts from the internet, so tell them it needs a connection. Plan for that failing too: if the library doesn't load, show the plain version from section 10 instead of a blank page.
+This file loads three.js and any web fonts from the internet, so tell them it needs a connection. Plan for that failing too. Load the library with `import()` inside `try`, as above: a normal `import` line at the top can't be caught, and one failed download leaves a blank page. The plain version is real, styled HTML with the same headline, items and links, already in the page and hidden until it is needed.
 
 ## 4. Build in this order
 
@@ -120,16 +133,28 @@ This file loads three.js and any web fonts from the internet, so tell them it ne
 ```js
 // progress 0..1 through the section, smoothed the same at any frame rate
 const wrapper = document.querySelector('.im-wrapper'); // the tall element
-let progress = 0, last = performance.now();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const BEATS = 5; // how many stops the journey has
+let progress = 0, last = 0, visible = false, running = false, fresh = true;
+
 function frame(now) {
+  if (!visible) { running = false; return; } // off screen: stop completely
   const r = wrapper.getBoundingClientRect();
   const target = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-  progress += (target - progress) * (1 - Math.exp(-6 * dt));
+  if (reduced.matches) progress = Math.round(target * (BEATS - 1)) / (BEATS - 1); // clear, instant steps
+  else if (fresh) progress = target; // just arrived: start in the right place
+  else progress += (target - progress) * (1 - Math.exp(-6 * dt));
+  fresh = false;
   // move the camera and draw the scene from progress here
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+
+const watcher = new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  if (visible && !running) { running = fresh = true; last = performance.now(); requestAnimationFrame(frame); }
+});
+watcher.observe(wrapper); // call watcher.disconnect() when the section is removed
 ```
 
 **Plan the camera as a list of shots,** one per beat: position, what it looks at, field of view, and where the text goes. Shift the picture with `camera.setViewOffset` to keep the subject to one side and leave clean space for the words. Check that nothing crosses the text as it moves.
@@ -174,7 +199,7 @@ People rebrand these for clients, so one section should become another in minute
 
 ## 10. Look at it, then fix it
 
-Don't deliver something you haven't seen. If you have any browser or screenshot tool, capture the section at 10 to 12 scroll points, on desktop (1440 × 900) and phone (390 × 844), and **open the images**. Wait about 2 seconds after each scroll so the movement settles. Most problems hide between the beats. Then check a tablet and a phone held sideways at a few points.
+Don't deliver something you haven't seen. If you have any browser or screenshot tool, capture the section at 10 to 12 scroll points, on desktop (1440 × 900) and phone (390 × 844), and **open the images**. Check the smallest phone (375 × 667) too, because big headlines break there first. Wait about 2 seconds after each scroll so the movement settles. Most problems hide between the beats. Then check a tablet and a phone held sideways at a few points.
 
 **Fix every one of these:**
 - A request from their list is missing.
@@ -184,11 +209,12 @@ Don't deliver something you haven't seen. If you have any browser or screenshot 
 - Errors in the console, missing images or fonts.
 - Horizontal scroll, or a subject cropped off the phone screen.
 - The signature move isn't obvious within the first few scrolls.
+- A blank page when the 3D library can't load. Block its address once, or break it on purpose, and check that the plain version shows.
 
 Then fix the **two weakest** things you see, and look once more. If you have no way to see it, say so plainly and tell them what to check.
 
 **Common traps**
-- Stop rendering when the section is off screen or the tab is hidden.
+- Stop rendering when the section is off screen, as in the loop in section 6. Browsers pause hidden tabs by themselves.
 - Put a soft scrim behind text that sits over the scene.
 - Opacity below 1 on a `preserve-3d` parent flattens its children.
 - A `position: fixed` element inside a transformed parent stops being fixed.

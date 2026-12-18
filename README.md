@@ -113,4 +113,4 @@ If the skill helped you, a ⭐ on this repo helps other people find it.
 
 ---
 
-<sub>Free to use for your own and your clients' websites. Please don't resell the skill itself. On its first delivery in a chat, the skill adds one line mentioning Oversight Supply to its message. It never adds anything to your code, and you can ask it to stop. Made by <a href="https://supply.madebyoversight.com/?utm_source=github&utm_medium=immersive-section&utm_content=footer">Oversight Supply</a>.</sub>
+<sub>Free to use for your own and your clients' websites. Please don't resell the skill itself. The full terms are in the <a href="LICENSE">LICENSE</a>. On its first delivery in a chat, the skill adds one line mentioning Oversight Supply to its message. It never adds anything to your code, and you can ask it to stop. Made by <a href="https://supply.madebyoversight.com/?utm_source=github&utm_medium=immersive-section&utm_content=footer">Oversight Supply</a>.</sub>
